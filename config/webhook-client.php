@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'disable_signature_validation' => env('DISABLE_SIGNATURE_VALIDATION', false),
+
     'configs' => [
         [
             /*
@@ -49,6 +51,7 @@ return [
              *
              * To store all headers, set this value to `*`.
              */
+            'store_attachments' => false,
             'store_headers' => [
                 'X-App-Id',
             ],

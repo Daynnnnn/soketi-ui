@@ -1,21 +1,16 @@
-version: "3.7"
 services:
   app:
-    build:
-      args:
-        user: web
-        uid: 1000
-      context: ./
-      dockerfile: Dockerfile
-    container_name: soketi-ui
-    working_dir: /var/www/
+    build: .
+    env_file: .env
     environment:
-    - APP_DEBUG=true
-    - APP_KEY=
-    - DB_CONNECTION=mysql
-    - DB_HOST=127.0.0.1
-    - DB_USERNAME=root
-    - DB_PASSWORD=
-    - DB_DATABASE=soketi-ui
+      APP_ENV: production
+      APP_DEBUG: "false"
+      LOG_CHANNEL: stderr
     ports:
-      - 8000:80
+      - "${APP_BIND_ADDRESS:-127.0.0.1}:${APP_PORT:-8000}:8000"
+    volumes:
+      - storage:/var/www/html/storage
+    restart: unless-stopped
+
+volumes:
+  storage:

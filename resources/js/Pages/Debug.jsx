@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Pusher from 'pusher-js'
 import { getEventType } from '@/utils/eventTypes';
 import ActivePill from '@/Components/ActivePill';
-import { ArrowsClockwise } from 'phosphor-react';
+import { ArrowsClockwise } from '@phosphor-icons/react';
 import Modal from '@/Components/Modal';
 import SecondaryButton from '@/Components/SecondaryButton';
 import DangerButton from '@/Components/DangerButton';
@@ -75,13 +75,8 @@ export default function Debug(props) {
         setEvents((previousEvents) => {
             let events = [...previousEvents, ...newEvents];
 
-            if (events.length <= 50) {
-                return events;
-            }
-
-            events = events.splice(events.length - 50);
-
-            return events.reverse();
+            // Keep only the last 50 events, show newest first
+            return events.slice(-50).reverse();
         })
     }
 
@@ -120,7 +115,7 @@ export default function Debug(props) {
                         <div className="mt-4 flow-root">
                             <div className="-mx-4 -my-2 overflow-x-auto sm:-mx-6 lg:-mx-8">
                             <div className="inline-block min-w-full py-2 align-middle sm:px-6 lg:px-8">
-                                <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 sm:rounded-lg">
+                                <div className="overflow-hidden shadow-sm ring-1 ring-black/5 sm:rounded-lg">
                                 <div className="min-w-full divide-y divide-gray-300">
                                     <div className="grid grid-cols-5 bg-gray-50">
                                         <div className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6 col-span-1">

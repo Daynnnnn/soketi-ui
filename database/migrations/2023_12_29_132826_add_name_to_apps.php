@@ -14,9 +14,11 @@ return new class extends Migration
     public function up()
     {
         Schema::table('apps', function (Blueprint $table) {
-            $table->after('secret', function ($table) {
-                $table->string('name')->nullable();
-            });
+            if (! Schema::hasColumn('apps', 'name')) {
+                $table->after('secret', function ($table) {
+                    $table->string('name')->nullable();
+                });
+            }
         });
     }
 

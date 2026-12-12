@@ -83,7 +83,7 @@ export default function AppCard({ app }) {
     };
 
     return (
-        <div className='bg-white overflow-hidden shadow-sm sm:rounded-lg'>
+        <div className='bg-white overflow-hidden shadow-xs sm:rounded-lg'>
             <div className='p-6 text-gray-900 space-y-6'>
                 <div className='flex items-center justify-between'>
                     <h2 className='text-xl font-bold'>{app.name}</h2>
@@ -145,7 +145,7 @@ export default function AppCard({ app }) {
                         {app.webhooks && app.webhooks.map((webhook, index) => <WebhookCard key={index} appId={app.id} webhook={webhook} onEdit={() => editWebhook(webhook.id)} />)}
                     </div>
                     {! app.webhooks?.length && (
-                        <div className='p-4 border border-dashed text-gray-500 border-gray-200 shadow-sm rounded-xl'>
+                        <div className='p-4 border border-dashed text-gray-500 border-gray-200 shadow-xs rounded-xl'>
                             No webhooks configured
                         </div>
                     )}
