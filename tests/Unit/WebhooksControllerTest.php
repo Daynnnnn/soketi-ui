@@ -66,6 +66,7 @@ class WebhooksControllerTest extends TestCase
         $app->refresh();
 
         $this->assertCount(1, $app->webhooks);
+        $this->assertIsList($app->webhooks->all());
         $this->assertFalse($app->webhooks->first()['debug']);
         $this->assertEquals('regular-1', $app->webhooks->first()['id']);
     }

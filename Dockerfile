@@ -41,7 +41,8 @@ COPY routes ./routes
 COPY --from=assets /app/public/build ./public/build
 RUN chown root:root /var/www/html \
     && chmod 755 /var/www/html \
-    && echo "ServerName localhost" >> /etc/apache2/apache2.conf \
+    && echo 'expose_php = Off' > "$PHP_INI_DIR/conf.d/soketi-ui.ini" \
+    && printf 'ServerName localhost\nServerTokens Prod\nServerSignature Off\n' >> /etc/apache2/apache2.conf \
     && mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache
 

@@ -35,6 +35,7 @@ Back up the database and keep your existing `.env` and `APP_KEY`. Review any Com
 ```sh
 docker compose build --pull
 docker compose run --rm app php artisan migrate --force
+docker compose run --rm app php artisan view:clear
 docker compose up -d --wait
 ```
 
@@ -66,6 +67,7 @@ composer validate --strict
 composer audit
 npm audit
 npm run build
+npm test
 vendor/bin/phpunit
 ```
 

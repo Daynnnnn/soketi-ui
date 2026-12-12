@@ -26,7 +26,7 @@ class SoketiSignatureValidatorTest extends TestCase
         $this->config = new WebhookConfig([
             'name' => 'default',
             'signing_secret' => 'test-secret',
-            'signature_header_name' => 'Signature',
+            'signature_header_name' => 'X-Pusher-Signature',
             'signature_validator' => SoketiSignatureValidator::class,
             'webhook_profile' => \Spatie\WebhookClient\WebhookProfile\ProcessEverythingWebhookProfile::class,
             'webhook_response' => \Spatie\WebhookClient\WebhookResponse\DefaultRespondsTo::class,
@@ -57,7 +57,7 @@ class SoketiSignatureValidatorTest extends TestCase
     {
         $request = Request::create('/webhooks', 'POST', [], [], [], [], 'test-payload');
         $request->headers->set('x-app-id', '99999');
-        $request->headers->set('Signature', 'some-signature');
+        $request->headers->set('X-Pusher-Signature', 'some-signature');
 
         $this->assertFalse($this->validator->isValid($request, $this->config));
     }
@@ -75,7 +75,7 @@ class SoketiSignatureValidatorTest extends TestCase
 
         $request = Request::create('/webhooks', 'POST', [], [], [], [], $payload);
         $request->headers->set('x-app-id', (string) $app->id);
-        $request->headers->set('Signature', $expectedSignature);
+        $request->headers->set('X-Pusher-Signature', $expectedSignature);
 
         $this->assertTrue($this->validator->isValid($request, $this->config));
     }
@@ -90,7 +90,7 @@ class SoketiSignatureValidatorTest extends TestCase
 
         $request = Request::create('/webhooks', 'POST', [], [], [], [], '{"events":[{"name":"test"}]}');
         $request->headers->set('x-app-id', $app->id);
-        $request->headers->set('Signature', 'invalid-signature');
+        $request->headers->set('X-Pusher-Signature', 'invalid-signature');
 
         $this->assertFalse($this->validator->isValid($request, $this->config));
     }

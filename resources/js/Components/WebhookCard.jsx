@@ -14,6 +14,8 @@ const WebhookCard = ({ appId, webhook, onEdit }) => {
     const onDelete = () => {
         router.post('/apps/' + appId + '/webhooks/delete', {
             id: webhook.id,
+        }, {
+            onSuccess: () => setDeleteModalOpen(false),
         });
     };
 

@@ -2,6 +2,7 @@ import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useMemo, useState } from 'react';
 import Pusher from 'pusher-js'
+import { prependEvents } from '@/utils/debugEvents';
 import { getEventType } from '@/utils/eventTypes';
 import ActivePill from '@/Components/ActivePill';
 import { ArrowsClockwise } from '@phosphor-icons/react';
@@ -72,12 +73,7 @@ export default function Debug(props) {
             return;
         }
 
-        setEvents((previousEvents) => {
-            let events = [...previousEvents, ...newEvents];
-
-            // Keep only the last 50 events, show newest first
-            return events.slice(-50).reverse();
-        })
+        setEvents(previousEvents => prependEvents(previousEvents, newEvents));
     }
 
     const toggleDebuggingWebhook = () => {

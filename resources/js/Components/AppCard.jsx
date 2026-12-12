@@ -14,14 +14,17 @@ import { router } from '@inertiajs/react';
 const limitItems = [
     {
         key: 'max_connections',
+        allowsUnlimited: true,
         label: 'Max Connections',
     },
     {
         key: 'max_backend_events_per_sec',
+        allowsUnlimited: true,
         label: 'Max Backend Events Per Second',
     },
     {
         key: 'max_client_events_per_sec',
+        allowsUnlimited: true,
         label: 'Max Client Events Per Second',
     },
     {
@@ -42,6 +45,7 @@ const limitItems = [
     },
     {
         key: 'max_read_req_per_sec',
+        allowsUnlimited: true,
         label: 'Max Read Requests Per Second',
     },
     {
@@ -132,7 +136,13 @@ export default function AppCard({ app }) {
                         <h3 className='pl-1 text-lg font-bold'>Limits</h3>
                     </div>
                     <div className='pt-2 grid grid-cols-2 md:grid-cols-3 gap-4'>
-                        {limitItems.map(limitItem => <LabelledCard key={limitItem.key} label={limitItem.label} value={(! app[limitItem.key] || app[limitItem.key] === -1) ? '∞' : app[limitItem.key]} />)}
+                        {limitItems.map(({ key, label, allowsUnlimited }) => (
+                            <LabelledCard
+                                key={key}
+                                label={label}
+                                value={allowsUnlimited && Number(app[key]) === -1 ? '∞' : app[key] ?? 'Server default'}
+                            />
+                        ))}
                     </div>
                     <LimitsModal app={app} limitItems={limitItems} show={limitsModalOpen} setShow={setLimitsModalOpen} />
                 </div>
@@ -142,7 +152,7 @@ export default function AppCard({ app }) {
                         <h3 className='pl-1 text-lg font-bold'>Webhooks</h3>
                     </div>
                     <div className='pt-2 grid lg:grid-cols-2 gap-2'>
-                        {app.webhooks && app.webhooks.map((webhook, index) => <WebhookCard key={index} appId={app.id} webhook={webhook} onEdit={() => editWebhook(webhook.id)} />)}
+                        {app.webhooks && app.webhooks.map(webhook => <WebhookCard key={webhook.id} appId={app.id} webhook={webhook} onEdit={() => editWebhook(webhook.id)} />)}
                     </div>
                     {! app.webhooks?.length && (
                         <div className='p-4 border border-dashed text-gray-500 border-gray-200 shadow-xs rounded-xl'>
