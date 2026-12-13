@@ -13,6 +13,10 @@ class App extends Model
 
     public $timestamps = false;
 
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
     public $casts = [
         'webhooks' => 'collection',
     ];

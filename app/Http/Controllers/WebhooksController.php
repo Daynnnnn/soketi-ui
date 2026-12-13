@@ -75,7 +75,7 @@ class WebhooksController extends Controller
                 ],
             ]);
         } else {
-            $app->webhooks = $app->webhooks->filter(fn ($webhook) => !($webhook['debug'] ?? false));
+            $app->webhooks = $app->webhooks->reject(fn ($webhook) => $webhook['debug'] ?? false)->values();
         }
 
         $app->save();

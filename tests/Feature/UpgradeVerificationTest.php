@@ -2,23 +2,31 @@
 
 namespace Tests\Feature;
 
-use Tests\TestCase;
+use Illuminate\Auth\AuthServiceProvider;
+use Illuminate\Cache\CacheServiceProvider;
+use Illuminate\Database\DatabaseServiceProvider;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Filesystem\FilesystemServiceProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Routing\RoutingServiceProvider;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\View\ViewServiceProvider;
+use Tests\TestCase;
+use Tighten\Ziggy\Ziggy;
 
 class UpgradeVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
     /**
-     * Test that Laravel version is 12.x
+     * Test that Laravel version is 13.x
      */
-    public function test_laravel_version_is_12(): void
+    public function test_laravel_version_is_13(): void
     {
         $version = App::version();
 
-        $this->assertStringStartsWith('12.', $version, "Expected Laravel 12.x but got {$version}");
+        $this->assertStringStartsWith('13.', $version, "Expected Laravel 13.x but got {$version}");
     }
 
     /**
@@ -29,12 +37,12 @@ class UpgradeVerificationTest extends TestCase
         $loadedProviders = collect(app()->getLoadedProviders());
 
         $requiredProviders = [
-            \Illuminate\Auth\AuthServiceProvider::class,
-            \Illuminate\Cache\CacheServiceProvider::class,
-            \Illuminate\Database\DatabaseServiceProvider::class,
-            \Illuminate\Filesystem\FilesystemServiceProvider::class,
-            \Illuminate\Routing\RoutingServiceProvider::class,
-            \Illuminate\View\ViewServiceProvider::class,
+            AuthServiceProvider::class,
+            CacheServiceProvider::class,
+            DatabaseServiceProvider::class,
+            FilesystemServiceProvider::class,
+            RoutingServiceProvider::class,
+            ViewServiceProvider::class,
         ];
 
         foreach ($requiredProviders as $provider) {
@@ -56,7 +64,7 @@ class UpgradeVerificationTest extends TestCase
         );
 
         $files = app('files');
-        $this->assertInstanceOf(\Illuminate\Filesystem\Filesystem::class, $files);
+        $this->assertInstanceOf(Filesystem::class, $files);
     }
 
     /**
@@ -114,9 +122,9 @@ class UpgradeVerificationTest extends TestCase
      */
     public function test_ziggy_can_be_instantiated(): void
     {
-        $ziggy = new \Tighten\Ziggy\Ziggy();
+        $ziggy = new Ziggy;
 
-        $this->assertInstanceOf(\Tighten\Ziggy\Ziggy::class, $ziggy);
+        $this->assertInstanceOf(Ziggy::class, $ziggy);
 
         $array = $ziggy->toArray();
         $this->assertIsArray($array);

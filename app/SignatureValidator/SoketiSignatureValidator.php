@@ -2,16 +2,16 @@
 
 namespace App\SignatureValidator;
 
-use Spatie\WebhookClient\SignatureValidator\SignatureValidator;
+use App\Models\App;
 use Illuminate\Http\Request;
-use Spatie\WebhookClient\Exceptions\InvalidConfig;
+use Spatie\WebhookClient\SignatureValidator\SignatureValidator;
 use Spatie\WebhookClient\WebhookConfig;
 
 class SoketiSignatureValidator implements SignatureValidator
 {
     public function isValid(Request $request, WebhookConfig $config): bool
     {
-        if (env('DISABLE_SIGNATURE_VALIDATION', false)) {
+        if (config('webhook-client.disable_signature_validation', false)) {
             return true;
         }
 
@@ -27,13 +27,13 @@ class SoketiSignatureValidator implements SignatureValidator
             return false;
         }
 
-        $signingSecret = App::firstWhere('id', $appId)?->secret;
+        $app = App::firstWhere('id', $appId);
 
-        if (empty($signingSecret)) {
-            throw InvalidConfig::signingSecretNotSet();
+        if (! $app || blank($app->secret)) {
+            return false;
         }
 
-        $computedSignature = hash_hmac('sha256', $request->getContent(), $signingSecret);
+        $computedSignature = hash_hmac('sha256', $request->getContent(), $app->secret);
 
         return hash_equals($signature, $computedSignature);
     }

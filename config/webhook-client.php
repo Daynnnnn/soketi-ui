@@ -1,6 +1,8 @@
 <?php
 
 return [
+    'disable_signature_validation' => env('DISABLE_SIGNATURE_VALIDATION', false),
+
     'configs' => [
         [
             /*
@@ -18,7 +20,7 @@ return [
             /*
              * The name of the header containing the signature.
              */
-            'signature_header_name' => 'Signature',
+            'signature_header_name' => 'X-Pusher-Signature',
 
             /*
              *  This class will verify that the content of the signature header is valid.
@@ -49,6 +51,7 @@ return [
              *
              * To store all headers, set this value to `*`.
              */
+            'store_attachments' => false,
             'store_headers' => [
                 'X-App-Id',
             ],

@@ -1,71 +1,53 @@
-FROM php:8.4-fpm as composer
+FROM node:26-bookworm-slim AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY resources ./resources
+COPY vite.config.mjs jsconfig.json ./
+RUN npm run build
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
-    libpng-dev \
-    libonig-dev \
-    libxml2-dev \
-    zip \
-    unzip
+FROM php:8.5-apache-trixie AS runtime
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq-dev libpng-dev \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql pdo_pgsql bcmath pcntl exif gd \
+    && apt-mark manual libpq5 libpng16-16t64 \
+    && apt-get purge -y --auto-remove libpq-dev libpng-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && a2enmod rewrite \
+    && echo 'Listen 8000' > /etc/apache2/ports.conf \
+    && sed -i 's/:80>/:8000>/;s|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|' /etc/apache2/sites-available/000-default.conf
 
-# Get latest Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
-
-ADD /composer.json /src/composer.json
-ADD /composer.lock /src/composer.lock
-
-RUN cd /src && composer install --no-dev --no-scripts
-
-FROM node:24 as modules
-
-ADD /package.json /src/package.json
-ADD /yarn.lock /src/yarn.lock
-
-RUN cd /src && yarn
-
-FROM node:24 as build
-
-ADD /package.json /src/package.json
-ADD /yarn.lock /src/yarn.lock
-
-COPY --from=modules /src/node_modules /src/node_modules
-
-ADD /public /src/public
-ADD /resources /src/resources
-ADD /jsconfig.json /src/jsconfig.json
-ADD /postcss.config.js /src/postcss.config.js
-ADD /tailwind.config.js /src/tailwind.config.js
-ADD /vite.config.mjs /src/vite.config.mjs
-
-RUN cd /src && yarn build
-
-FROM jkaninda/nginx-php-fpm:8.4
-
-ADD /nginx.conf /var/www/html/conf/nginx/nginx-site.conf
-
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    git \
-    curl \
-    libpng-dev \
-    libonig-dev \
-    libxml2-dev \
-    zip \
-    unzip
-
-# Clear cache
-RUN apt-get clean && rm -rf /var/lib/apt/lists/*
-
-# Install PHP extensions
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
-
-ADD / /var/www/html
-COPY --from=build /src/public /var/www/html/public
-COPY --from=composer /src/vendor /var/www/html/vendor
-
-RUN chown -R 1000:1000 /var/www/html
-
-# Set working directory
 WORKDIR /var/www/html
+
+FROM runtime AS dependencies
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+RUN apt-get update && apt-get install -y --no-install-recommends unzip
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --prefer-dist --no-interaction --no-scripts --no-autoloader
+COPY app ./app
+COPY database ./database
+RUN composer dump-autoload --no-dev --no-scripts --optimize && composer check-platform-reqs --no-dev
+
+FROM runtime
+COPY --from=dependencies /var/www/html/ ./
+COPY artisan ./
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY lang ./lang
+COPY public ./public
+COPY resources/views ./resources/views
+COPY routes ./routes
+COPY --from=assets /app/public/build ./public/build
+RUN chown root:root /var/www/html \
+    && chmod 755 /var/www/html \
+    && echo 'expose_php = Off' > "$PHP_INI_DIR/conf.d/soketi-ui.ini" \
+    && printf 'ServerName localhost\nServerTokens Prod\nServerSignature Off\n' >> /etc/apache2/apache2.conf \
+    && mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+ENV APP_ENV=production APP_DEBUG=false LOG_CHANNEL=stderr
+USER www-data
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+    CMD curl -fsS http://127.0.0.1:8000/up || exit 1

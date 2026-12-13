@@ -9,11 +9,14 @@
     </testsuite>
   </testsuites>
   <php>
-    <env name="APP_ENV" value="testing"/>
+    <env name="APP_ENV" value="testing" force="true"/>
+    <env name="DATABASE_URL" value="" force="true"/>
+    <env name="DISABLE_SIGNATURE_VALIDATION" value="false" force="true"/>
+    <env name="APP_KEY" force="true" value="base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="/>
     <env name="BCRYPT_ROUNDS" value="4"/>
-    <env name="CACHE_DRIVER" value="array"/>
-    <env name="DB_CONNECTION" value="sqlite"/>
-    <env name="DB_DATABASE" value=":memory:"/>
+    <env name="CACHE_STORE" value="array" force="true"/>
+    <env force="true" name="DB_CONNECTION" value="sqlite"/>
+    <env force="true" name="DB_DATABASE" value=":memory:"/>
     <env name="MAIL_MAILER" value="array"/>
     <env name="QUEUE_CONNECTION" value="sync"/>
     <env name="SESSION_DRIVER" value="array"/>
